@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Web Code Editor</title>
+    <meta name="description" content="Interactive web code editor supporting HTML, CSS, and JavaScript with live preview and simple validation tests inside the browser." />
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="stylesheet" href="style.css" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/emmet/2.4.7/emmet.min.js"></script>
+</head>
+<body>
+    <header>
+        <div class="container row">
+            <div class="brand">
+                <div class="logo">
+                    <img src="./images/profile_image.png" alt="Profile Image">
+                </div>
+                <div class="title">Web Code Editor - Live in Browser</div>
+            </div>
+            
+        
+
+            <div class="row">
+                <button class="secondary btn" id="saveBtn" title="Save work locally">
+                    <span>Save</span>
+                </button>
+                <button class="secondary btn" id="loadBtn" title="Load your file">
+                    <span>Load</span>
+                </button>
+                <button class="secondary btn" id="settingsBtn" title="Settings">
+                    <span>⚙️ Settings</span>
+                </button>
+                <input id="openFile" type="file" hidden>
+                <input id="openZip" type="file" accept=".zip" hidden>
+                <input id="openIndividual" type="file" accept=".html,.css,.js" multiple hidden>
+            </div>
+        </div>
+    </header>
+<div class="settings-panel" id="settingsPanel">
+    <div class="settings-container">
+        <div class="settings-header">
+            <h3>Editor Settings</h3>
+            <button class="close-settings" id="closeSettings">✕</button>
+        </div>
+        
+        <div class="settings-tabs">
+            <button class="settings-tab active" data-tab="editor">Editor</button>
+            <button class="settings-tab" data-tab="layout">Layout</button>
+        </div>
+        
+        <div class="settings-content">
+            <!-- Editor Tab -->
+            <div class="settings-tab-content active" data-content="editor">
+                <div class="settings-grid">
+                    <div class="setting-group">
+                        <label>Theme</label>
+                        <select id="editorTheme" class="settings-select">
+                            <option value="dracula">Dracula (Dark)</option>
+                            <option value="monokai">Monokai</option>
+                            <option value="github">GitHub (Light)</option>
+                            <option value="tomorrow_night">Tomorrow Night</option>
+                            <option value="solarized_dark">Solarized Dark</option>
+                            <option value="solarized_light">Solarized Light</option>
+                            <option value="twilight">Twilight</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>Font Size: <span id="fontSizeValue">14px</span></label>
+                        <input type="range" id="fontSize" min="10" max="24" value="14">
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>Font Family</label>
+                        <select id="fontFamily" class="settings-select">
+                            <option value="Consolas">Consolas</option>
+                            <option value="Monaco">Monaco</option>
+                            <option value="'Fira Code'">Fira Code</option>
+                            <option value="'JetBrains Mono'">JetBrains Mono</option>
+                            <option value="'Source Code Pro'">Source Code Pro</option>
+                            <option value="monospace">System Monospace</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>Tab Size</label>
+                        <select id="tabSize" class="settings-select">
+                            <option value="2" selected>2 spaces</option>
+                            <option value="4">4 spaces</option>
+                            <option value="8">8 spaces</option>
+                        </select>
+                    </div>
+                    
+                    <div class="setting-group row-settings">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="lineNumbers" checked>
+                            <span class="toggle-slider"></span>
+                            Line Numbers
+                        </label>
+                    </div>
+                    
+                    <div class="setting-group row-settings">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="wordWrap" checked>
+                            <span class="toggle-slider"></span>
+                            Word Wrap
+                        </label>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Layout Tab -->
+            <div class="settings-tab-content" data-content="layout">
+                <div class="settings-grid">
+                    <div class="setting-group row-settings">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="showLeftPanel" checked>
+                            <span class="toggle-slider"></span>
+                            Show Task Panel
+                        </label>
+                    </div>
+                    
+                    <div class="setting-group row-settings">
+                        <label class="toggle-label">
+                            <input type="checkbox" id="showRightPanel" checked>
+                            <span class="toggle-slider"></span>
+                            Show Output Panel
+                        </label>
+                    </div>
+                    
+                    <div class="setting-group">
+                        <label>Panel Size</label>
+                        <select id="panelSize" class="settings-select">
+                            <option value="small">Small</option>
+                            <option value="medium" selected>Medium</option>
+                            <option value="large">Large</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+    <main>
+        <!-- Left panel: Task description and settings -->
+        <aside class="card stack panel">
+            <h2>Task / Assignment</h2>
+
+            <textarea id="assignment" class="text" placeholder="Write the task description here."></textarea>
+
+            <div class="stack">
+                <label for="testArea" class="js-command">Validation tests (JavaScript only – optional)</label>
+                <textarea id="testArea" class="text" placeholder="Write simple tests to append after the student's code to check the solution."></textarea>
+            </div>
+
+            <div class="muted">
+                <strong>Shortcuts:</strong><br>
+                <span class="kbd">Ctrl</span> + <span class="kbd">S</span> to save<br>
+                <span class="kbd">Ctrl</span> + <span class="kbd">Enter</span> to run<br>
+                <!-- <span class="kbd">Tab</span> to expand Emmet abbreviations (HTML/CSS only) -->
+            </div>
+        </aside>
+
+        <!-- Middle: Editors and preview -->
+        <section class="stack" id="web-only">
+            <div class="card stack panel" id="webEditors">
+                <div class="row">
+                    <h2>HTML / CSS / JS</h2>
+                    <div class="row">
+                        <button class="btn ok" id="runWeb">Run</button>
+                        <button class="btn secondary" id="openPreview">Open Preview in Window</button>
+                    </div>
+                </div>
+
+                <div class="tabs" id="webTabs" role="tablist" aria-label="Web Editor">
+                    <button class="tab active" role="tab" aria-selected="true" tabindex="0" data-pane="html">HTML</button>
+                    <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-pane="css">CSS</button>
+                    <button class="tab" role="tab" aria-selected="false" tabindex="-1" data-pane="js">JavaScript</button>
+                </div>
+
+                <!-- Link each editor to a clear panel name -->
+                <div class="editor-wrap" data-pane="html"><div id="ed_html" class="editor"></div></div>
+                <div class="editor-wrap" data-pane="css" hidden><div id="ed_css" class="editor"></div></div>
+                <div class="editor-wrap" data-pane="js" hidden><div id="ed_js" class="editor"></div></div>
+
+                <div class="stack">
+                    <h3>Preview</h3>
+                    <iframe id="preview" class="preview" sandbox="allow-scripts allow-same-origin allow-modals"></iframe>
+                </div>
+            </div>
+        </section>
+        
+        <!-- Right: Output and log -->
+        <aside class="card stack panel">
+            <h2>Output</h2>
+            <div id="output" class="out" aria-live="polite"></div>
+
+            <div class="row">
+                <button class="btn warn" id="runTests">Run with Tests</button>
+                <button class="btn secondary" id="clearOut">Clear Log</button>
+            </div>
+
+            <h3>Notes</h3>
+            <ul class="muted" style="margin:0 0 8px 0; padding-inline-start:18px">
+                <li>Everything runs inside the browser in a sandbox.</li>
+                <li>You can save the work or load any external file.</li>
+            </ul>
+        </aside>
+    </main>
+
+    <div class="footer">Tanmay Jain</div>
+    <!-- Save Format Selection Modal -->
+    <div class="modal-overlay" id="saveModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-icon">💾</div>
+                <h3 class="modal-title">Export Project</h3>
+            </div>
+
+            <p style="color: var(--muted); margin-bottom: 20px;">Choose your preferred export format:</p>
+
+            <div class="format-options">
+                <label class="format-option selected" data-format="json">
+                    <input type="radio" name="saveFormat" value="json" checked>
+                    <div class="format-info">
+                        <div class="format-name">JSON Project File</div>
+                        <div class="format-desc">Single file for quick sharing and backup</div>
+                    </div>
+                </label>
+
+                <label class="format-option" data-format="zip">
+                    <input type="radio" name="saveFormat" value="zip">
+                    <div class="format-info">
+                        <div class="format-name">ZIP Archive</div>
+                        <div class="format-desc">Separate HTML, CSS, JS files - ready for any editor</div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn secondary" onclick="closeSaveDialog()">Cancel</button>
+                <button class="btn" onclick="exportProject()">Export</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Load Format Selection Modal -->
+    <div class="modal-overlay" id="loadModal">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <div class="modal-icon">📁</div>
+                <h3 class="modal-title">Import Project</h3>
+            </div>
+
+            <p style="color: var(--muted); margin-bottom: 20px;">Choose import method:</p>
+
+            <div class="format-options">
+                <label class="format-option selected" data-format="json">
+                    <input type="radio" name="loadFormat" value="json" checked>
+                    <div class="format-info">
+                        <div class="format-name">JSON Project File</div>
+                        <div class="format-desc">Load complete project from JSON backup</div>
+                    </div>
+                </label>
+
+                <label class="format-option" data-format="zip">
+                    <input type="radio" name="loadFormat" value="zip">
+                    <div class="format-info">
+                        <div class="format-name">ZIP Archive</div>
+                        <div class="format-desc">Import HTML, CSS, JS files from ZIP</div>
+                    </div>
+                </label>
+
+                <label class="format-option" data-format="individual">
+                    <input type="radio" name="loadFormat" value="individual">
+                    <div class="format-info">
+                        <div class="format-name">Individual Files</div>
+                        <div class="format-desc">Select HTML, CSS, or JS files individually</div>
+                    </div>
+                </label>
+            </div>
+
+            <div class="modal-actions">
+                <button class="btn secondary" onclick="closeLoadDialog()">Cancel</button>
+                <button class="btn" onclick="startImport()">Browse Files</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- External libraries: Ace only -->
+    <!-- External libraries: Load in correct order -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/emmet/2.4.7/emmet.min.js"></script>
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.2/ace.js"
+        integrity="sha512-ZIa+FlPaGDSM+lTl9JaxnQvcfma7ETsOHd9Thbhp5u4RX1uYiDNW7XvUrXv4dJSPetXbiTzWilHEkSg4YpmltQ=="
+        crossorigin="anonymous"
+        referrerpolicy="no-referrer">
+    </script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.2/ext-language_tools.js"></script> 
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.2/ext-searchbox.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/ace/1.43.2/ext-emmet.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
